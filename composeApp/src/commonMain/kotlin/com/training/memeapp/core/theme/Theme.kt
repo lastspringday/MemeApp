@@ -5,6 +5,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import com.training.memeapp.theme.Typography
 
 val DarkColorScheme = darkColorScheme(
     surfaceContainerLowest = Color(0xFF0F0D13),
