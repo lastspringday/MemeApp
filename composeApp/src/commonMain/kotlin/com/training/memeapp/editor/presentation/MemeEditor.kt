@@ -9,7 +9,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 fun MemeEditorRoot(
-    viewModel: MemeEditorViewModel = viewModel()
+    viewModel: MemeEditorViewModel
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
