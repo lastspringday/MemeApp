@@ -1,9 +1,12 @@
 package com.training.memeapp.editor.presentation
 
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
+
 data class MemeText(
-    val id: Int,
+    val id: String,
     val text: String,
-    val fontSize: Float = 36f,
+    val fontSize: TextUnit = 36.sp,
     val transform: MemeTextTransform = MemeTextTransform()
 )
 
