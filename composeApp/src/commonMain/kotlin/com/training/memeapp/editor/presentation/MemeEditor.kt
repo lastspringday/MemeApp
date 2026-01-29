@@ -73,50 +73,45 @@ fun MemeEditorScreen(
         ) {
             val windowSize = currentWindowSize()
             Box {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(memeTemplate.drawable),
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxWidth().onSizeChanged {
-                            onAction(MemeEditorAction.OnContainerSizeChange(it))
-                        },
-                        contentScale = ContentScale.FillWidth
-                    )
-                    DraggableContainer(
-                        children = state.memeTexts,
-                        textBoxInteractionState = state.textBoxInteractionState,
-                        onChildTransformChanged = { id, offset, rotation, scale ->
-                            onAction(
-                                MemeEditorAction.OnMemeTextTransformChange(
-                                    textBoxId = id,
-                                    offset = offset,
-                                        rotation = rotation,
-                                        scale = scale
-                                )
-                            )
-                        },
-                        onChildClick = {
-                            onAction(MemeEditorAction.OnSelectMemeText(it))
-                        },
-                        onChildDoubleClick = {
-                            onAction(MemeEditorAction.OnEditMemeText(it))
-                        },
-                        onChildTextChange = { id, text ->
-                            onAction(MemeEditorAction.OnUpdateMemeText(id, text))
-                        },
-                        onChildDeleteClick = {
-                            onAction(MemeEditorAction.OnDeleteMemeText(it))
-                        },
-                        modifier = Modifier.matchParentSize()
-                    )
-                }
+                
+                Image(
+                    painter = painterResource(memeTemplate.drawable),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxWidth().onSizeChanged {
+                        onAction(MemeEditorAction.OnContainerSizeChange(it))
+                    },
+                    contentScale = ContentScale.FillWidth
+                )
+                DraggableContainer(
+                    children = state.memeTexts,
+                    textBoxInteractionState = state.textBoxInteractionState,
+                    onChildTransformChanged = { id, offset, rotation, scale ->
+                        onAction(MemeEditorAction.OnMemeTextTransformChange(
+                            textBoxId = id,
+                            offset = offset,
+                            rotation = rotation,
+                            scale = scale
+                        ))
+                    },
+                    onChildClick = {
+                        onAction(MemeEditorAction.OnSelectMemeText(it))
+                    },
+                    onChildDoubleClick = {
+                        onAction(MemeEditorAction.OnEditMemeText(it))
+                    },
+                    onChildTextChange = { id, text ->
+                        onAction(MemeEditorAction.OnUpdateMemeText(id, text))
+                    },
+                    onChildDeleteClick = {
+                        onAction(MemeEditorAction.OnDeleteMemeText(it))
+                    },
+                    modifier = Modifier
+                        .matchParentSize()
+                )
             }
+            
         }
     }
-    
 }
 
 @Preview

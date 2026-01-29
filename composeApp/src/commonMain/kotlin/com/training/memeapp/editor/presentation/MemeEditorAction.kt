@@ -15,7 +15,11 @@ sealed interface MemeEditorAction {
     data class OnEditMemeText(val textBoxId: String): MemeEditorAction
     data class OnUpdateMemeText(val textBoxId: String, val text: String): MemeEditorAction
     data class OnDeleteMemeText(val textBoxId: String): MemeEditorAction
-    data class OnMemeTextTransformChange(val textBoxId: String, val offset: Offset, val scale: Float, val rotation: Float): MemeEditorAction
+    data class OnMemeTextTransformChange(
+        val textBoxId: String,
+        val offset: Offset,
+        val scale: Float,
+        val rotation: Float): MemeEditorAction
     data class OnContainerSizeChange(val size: IntSize): MemeEditorAction
     data class OnMemeTextFontSizeChange(val textBoxId: String, val fontSize: Float): MemeEditorAction
 }

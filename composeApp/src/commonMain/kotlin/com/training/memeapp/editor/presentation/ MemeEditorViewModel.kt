@@ -58,17 +58,20 @@ class MemeEditorViewModel : ViewModel() {
     ) {
         _state.update {
             val (width, height) = it.templateSize
+            println("Width: $width, height: $height")
+            println("Offset: $offset")
+            println("Scale: $scale")
+            println("Rotation: $rotation")
+            println("MemeTexts 1: ${it.memeTexts}")
             it.copy(
                 memeTexts = it.memeTexts.map { memeText ->
                         if (memeText.id == id) {
-                            memeText.copy(
-                                transform = MemeTextTransform(
-                                    offsetRatioX = offset.x / width,
-                                    offsetRatioY = offset.y / height,
-                                    scale = scale,
-                                    rotation = rotation
-                                )
-                            )
+                            memeText.copy(transform = memeText.transform.copy(
+                                offsetRatioX = offset.x / width,
+                                offsetRatioY = offset.y / height,
+                                //rotation = rotation,
+                                //scale = scale
+                            ))
                         } else memeText
                 }
             )

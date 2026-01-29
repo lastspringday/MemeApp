@@ -56,7 +56,7 @@ fun DraggableContainer(
                     }
                     .graphicsLayer {
                         with(child.transform) {
-                            translationX = offsetRatioY * parentWidth
+                            translationX = offsetRatioX * parentWidth
                             translationY = offsetRatioY * parentHeight
                             rotationZ = rotation
                             scaleX = scale
