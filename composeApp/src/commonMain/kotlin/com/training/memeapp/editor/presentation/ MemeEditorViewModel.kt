@@ -4,16 +4,24 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.training.memeapp.core.presentation.MemeTemplate
+import com.training.memeapp.editor.domain.MemeExporter
+import com.training.memeapp.editor.domain.SaveToStorageStrategy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getDrawableResourceBytes
+import org.jetbrains.compose.resources.getSystemResourceEnvironment
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
-class MemeEditorViewModel : ViewModel() {
+class MemeEditorViewModel(
+    private val memeExporter: MemeExporter,
+    private val storageStrategy: SaveToStorageStrategy) : ViewModel() {
 
     private var hasLoadedInitialData = false
 
@@ -34,19 +42,65 @@ class MemeEditorViewModel : ViewModel() {
     fun onAction(action: MemeEditorAction) {
         when (action) {
             MemeEditorAction.OnAddTextBoxClick -> addTextBox()
-            MemeEditorAction.OnConfirmLeaveWithoutSaving -> TODO()
+            MemeEditorAction.OnConfirmLeaveWithoutSaving -> confirmLeave()
             is MemeEditorAction.OnContainerSizeChange -> updateContainerSize(action.size)
             is MemeEditorAction.OnDeleteMemeText -> deleteMemeText(action.textBoxId)
-            MemeEditorAction.OnDismissLeaveWithoutSaving -> TODO()
+            MemeEditorAction.OnDismissLeaveWithoutSaving -> dismissConfirmLeaveDialog()
             is MemeEditorAction.OnEditMemeText -> editMemeText(action.textBoxId)
-            MemeEditorAction.OnGoBackClick -> TODO()
+            MemeEditorAction.OnGoBackClick -> attemptToGoBack()
             is MemeEditorAction.OnMemeTextFontSizeChange -> TODO()
             is MemeEditorAction.OnMemeTextTransformChange -> transformMemeText(action.textBoxId, action.offset, action.scale, action.rotation)
-            is MemeEditorAction.OnSaveMemeClicked -> TODO()
+            is MemeEditorAction.OnSaveMemeClicked -> saveMeme(action.memeTemplate)
             is MemeEditorAction.OnSelectMemeText -> selectMemeText(action.textBoxId)
             MemeEditorAction.OnTapOutsideSelectedText -> unselectMemeText()
             is MemeEditorAction.OnUpdateMemeText -> updateMemeText(action.textBoxId, action.text)
         
+        }
+    }
+    
+    private fun saveMeme(memeTemplate: MemeTemplate) {
+        viewModelScope.launch {
+            memeExporter
+                .exportMeme(
+                    backgroundImageBytes = getDrawableResourceBytes(
+                        environment = getSystemResourceEnvironment(),
+                        resource = memeTemplate.drawable
+                    ),
+                    memeTexts = state.value.memeTexts,
+                    templateSize = state.value.templateSize,
+                    saveToStorageStrategy = storageStrategy
+                )
+                .onSuccess { result ->
+                    println("Hurray $result")
+                }
+                .onFailure {
+                    it.printStackTrace()
+                }
+        }
+    }
+    
+    private fun dismissConfirmLeaveDialog() {
+        _state.update { it.copy(
+            isLeavingWithoutSaving = false
+        ) }
+    }
+    
+    
+    private fun confirmLeave() {
+        _state.update { it.copy(
+            hasLeftEditor = true
+        ) }
+    }
+    
+    private fun attemptToGoBack() {
+        if(state.value.memeTexts.isEmpty()) {
+            _state.update { it.copy(
+                hasLeftEditor = true
+            ) }
+        } else {
+            _state.update { it.copy(
+                isLeavingWithoutSaving = true
+            ) }
         }
     }
     
@@ -69,8 +123,8 @@ class MemeEditorViewModel : ViewModel() {
                             memeText.copy(transform = memeText.transform.copy(
                                 offsetRatioX = offset.x / width,
                                 offsetRatioY = offset.y / height,
-                                //rotation = rotation,
-                                //scale = scale
+                                rotation = rotation,
+                                scale = scale
                             ))
                         } else memeText
                 }

@@ -28,7 +28,11 @@ fun NavigationRoot() {
             val template = remember {
                 memeTemplates.first { templateId -> templateId.id == id }
             }
-            MemeEditorRoot(memeTemplate = template)
+            MemeEditorRoot(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                memeTemplate = template)
         }
     }
 }

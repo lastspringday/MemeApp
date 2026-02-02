@@ -65,20 +65,18 @@ fun MemeTextBox(
     Box(
         modifier = modifier
     ) {
+        val isTextBoxSelected = textBoxInteractionState is TextBoxInteractionState.Selected && memeText.id == textBoxInteractionState.textBoxId
+        val isTextBoxEditing = textBoxInteractionState is TextBoxInteractionState.Editing && memeText.id == textBoxInteractionState.textBoxId
+        
         Box(
             modifier = Modifier
                 .sizeIn(maxHeight = maxHeight, maxWidth = maxWidth)
                 .border(
-                    width = 2.dp, color = when (textBoxInteractionState) {
-                        is TextBoxInteractionState.Selected, is TextBoxInteractionState.Editing -> Color.White
-                        TextBoxInteractionState.None -> Color.Transparent
-                    }, shape = RoundedCornerShape(4.dp)
+                    width = 2.dp,
+                    color = if (isTextBoxSelected || isTextBoxEditing) Color.White else Color.Transparent,
+                    shape = RoundedCornerShape(4.dp)
                 ).background(
-                    color = when (textBoxInteractionState) {
-                        is TextBoxInteractionState.Editing -> Color.Black.copy(alpha = 0.5f)
-                        TextBoxInteractionState.None,
-                        is TextBoxInteractionState.Selected -> Color.Transparent
-                    }, shape = RoundedCornerShape(4.dp)
+                    color = if (isTextBoxEditing) Color.Black.copy(alpha = 0.5f) else Color.Transparent, shape = RoundedCornerShape(4.dp)
                 )
                 .combinedClickable(
                     onClick = onClick,
@@ -88,7 +86,7 @@ fun MemeTextBox(
             val strokeTextStyle = rememberStrokeTextStyle()
             val fillTextStyle = rememberFillTextStyle()
             val textPadding = 8.dp
-            if (textBoxInteractionState is TextBoxInteractionState.Editing && textBoxInteractionState.textBoxId == memeText.id) {
+            if (isTextBoxEditing) {
                     OutlinedImpactTextField(
                         text = memeText.text,
                         onTextChange = onTextChange,
@@ -108,32 +106,29 @@ fun MemeTextBox(
                 )
             }
         }
-        when (textBoxInteractionState) {
-            is TextBoxInteractionState.Editing, is TextBoxInteractionState.Selected ->
-                Box(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .align(Alignment.TopEnd)
-                        .offset(
-                            x = 12.dp,
-                            y = -(12).dp
-                        )
-                        .clip(CircleShape)
-                        .background(Color.Red)
-                        .clickable {
-                            onDeleteClick()
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp)
+        if (isTextBoxEditing || isTextBoxSelected) {
+            Box(
+                modifier = Modifier
+                    .size(24.dp)
+                    .align(Alignment.TopEnd)
+                    .offset(
+                        x = 12.dp,
+                        y = -(12).dp
                     )
-                }
-            
-            TextBoxInteractionState.None -> {}
+                    .clip(CircleShape)
+                    .background(Color.Red)
+                    .clickable {
+                        onDeleteClick()
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
         }
     }
 }

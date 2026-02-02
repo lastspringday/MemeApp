@@ -16,13 +16,17 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import com.training.memeapp.editor.presentation.MemeText
 import com.training.memeapp.editor.presentation.TextBoxInteractionState
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 
 @Composable
 fun DraggableContainer(
     modifier: Modifier = Modifier,
     children: List<MemeText>,
     textBoxInteractionState: TextBoxInteractionState,
-    onChildTransformChanged: (textMemeId: String, offset: Offset, scale: Float, rotation: Float) -> Unit,
+    onChildTransformChanged: (textMemeId: String, offset: Offset, rotation: Float, scale: Float) -> Unit,
     onChildClick: (String) -> Unit,
     onChildDoubleClick: (String) -> Unit,
     onChildTextChange: (String, String) -> Unit,
@@ -42,11 +46,45 @@ fun DraggableContainer(
             }
             
             val transformableState = rememberTransformableState { scaleChange, panChange, rotationChange ->
-                val newScale = child.transform.scale * scaleChange.coerceIn(0.5f, 2f)
-                val newRotation = child.transform.rotation + rotationChange
-                val newOffset = Offset(child.transform.offsetRatioX * parentWidth + panChange.x,
-                    child.transform.offsetRatioY * parentHeight + panChange.y)
-                onChildTransformChanged(child.id, newOffset, newScale, newRotation)
+                val transform = child.transform
+                val newRotation = transform.rotation + rotationChange
+                
+                val angle = newRotation * PI.toFloat() / 180f
+                val cos = cos(angle)
+                val sin = sin(angle)
+                
+                val rotatedPanX = panChange.x * cos - panChange.y * sin
+                val rotatedPanY = panChange.x * sin + panChange.y * cos
+                
+                val newScale = (transform.scale * scaleChange).coerceIn(0.5f, 2f)
+                
+                val scaledWidth = childWidth * transform.scale
+                val scaledHeight = childHeight * transform.scale
+                
+                val visualWidth = abs(scaledWidth * cos) + abs(scaledHeight * sin)
+                val visualHeight = abs(scaledWidth * sin) + abs(scaledHeight * cos)
+                
+                val scaleOffsetX = (scaledWidth - childWidth) / 2
+                val scaleOffsetY = (scaledHeight - childHeight) / 2
+                
+                val rotationOffsetX = (visualWidth - scaledWidth) / 2
+                val rotationOffsetY = (visualHeight - scaledHeight) / 2
+                
+                val minX = scaleOffsetX + rotationOffsetX
+                val maxX = parentWidth - childWidth - scaleOffsetX - rotationOffsetX
+                val minY = scaleOffsetY + rotationOffsetY
+                val maxY = parentHeight - childHeight - scaleOffsetY - rotationOffsetY
+                val newOffset = Offset(
+                    x = (transform.offsetRatioX * parentWidth + transform.scale * rotatedPanX).coerceIn(
+                        minimumValue = minOf(minX, maxX),
+                        maximumValue = maxOf(minX, maxX)
+                    ).toFloat(),
+                    y = (transform.offsetRatioY * parentHeight + transform.scale * rotatedPanY).coerceIn(
+                        minimumValue = minOf(minY, maxY),
+                        maximumValue = maxOf(minY, maxY)
+                    ).toFloat(),
+                )
+                onChildTransformChanged(child.id, newOffset, newRotation, newScale)
             }
             Box(
                 modifier = Modifier
