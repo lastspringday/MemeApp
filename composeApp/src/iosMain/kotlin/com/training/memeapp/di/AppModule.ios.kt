@@ -1,7 +1,7 @@
 package com.training.memeapp.di
 
 import com.training.memeapp.editor.data.PlatformMemeExporter
-import com.training.memeapp.editor.domain.CacheStorageStrategy
+import com.training.memeapp.editor.data.CacheStorageStrategy
 import com.training.memeapp.editor.domain.MemeExporter
 import com.training.memeapp.editor.domain.SaveToStorageStrategy
 import org.koin.core.module.dsl.factoryOf

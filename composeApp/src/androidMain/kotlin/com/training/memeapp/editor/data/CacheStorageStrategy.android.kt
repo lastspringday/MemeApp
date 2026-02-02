@@ -1,6 +1,7 @@
-package com.training.memeapp.editor.domain
+package com.training.memeapp.editor.data
 
 import android.content.Context
+import com.training.memeapp.editor.domain.SaveToStorageStrategy
 import java.io.File
 
 actual class CacheStorageStrategy(

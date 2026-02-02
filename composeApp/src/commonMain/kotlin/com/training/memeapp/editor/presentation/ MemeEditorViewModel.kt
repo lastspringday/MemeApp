@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.training.memeapp.core.presentation.MemeTemplate
 import com.training.memeapp.editor.domain.MemeExporter
 import com.training.memeapp.editor.domain.SaveToStorageStrategy
+import com.training.memeapp.editor.presentation.util.PlatformShareSheet
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onStart
@@ -21,7 +22,8 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalUuidApi::class)
 class MemeEditorViewModel(
     private val memeExporter: MemeExporter,
-    private val storageStrategy: SaveToStorageStrategy) : ViewModel() {
+    private val storageStrategy: SaveToStorageStrategy,
+    private val shareSheet: PlatformShareSheet) : ViewModel() {
 
     private var hasLoadedInitialData = false
 
@@ -72,6 +74,7 @@ class MemeEditorViewModel(
                 )
                 .onSuccess { result ->
                     println("Hurray $result")
+                    shareSheet.shareFile(result)
                 }
                 .onFailure {
                     it.printStackTrace()
